@@ -14,6 +14,7 @@ const OPS_ROOT_FIELD_ALIASES = {
     product_category: 'productCategory',
     products_image_gallery: 'productsImageGallery',
     products_details: 'productsDetails',
+    total_product_category_size: 'totalProductCategorySize',
     get_store_markup: 'getStoreMarkup',
     get_store: 'getStore',
     get_departments: 'getDepartments',
@@ -630,6 +631,9 @@ class OnPrintShop {
                         { name: 'Orders Products ID', value: 'orders_products_id' },
                         { name: 'Product Size Details', value: 'product_size_details' },
                         { name: 'Product Status', value: 'product_status' },
+                        { name: 'Products Item Discount (Nov 2026+)', value: 'products_item_discount' },
+                        { name: 'Products Item Discount Override (Nov 2026+)', value: 'products_item_discount_override' },
+                        { name: 'Products Item Discount Text (Nov 2026+)', value: 'products_item_discount_text' },
                         { name: 'Products Name', value: 'products_name' },
                         { name: 'Products Price', value: 'products_price' },
                         { name: 'Products Quantity', value: 'products_quantity' },
@@ -1517,7 +1521,7 @@ class OnPrintShop {
                     options: [
                         { name: 'Add Proof Version', value: 'addProofVersion', action: 'Add proof version to order product' },
                         { name: 'Assign Options', value: 'assignOptions', action: 'Assign options to a product' },
-                        { name: 'Modify Order Product (Beta)', value: 'modifyOrderProduct', action: 'Modify an order product' },
+                        { name: 'Modify Order Product', value: 'modifyOrderProduct', action: 'Modify an order product' },
                         { name: 'Set Additional Option (Beta)', value: 'setAdditionalOption', action: 'Set product additional option' },
                         { name: 'Set Additional Option Attributes (Beta)', value: 'setAdditionalOptionAttributes', action: 'Set additional option attributes' },
                         { name: 'Set Batch', value: 'setBatch', action: 'Create or update a batch' },
@@ -1654,7 +1658,7 @@ class OnPrintShop {
                     required: true,
                     displayOptions: { show: { resource: ['mutation'], operation: ['setProduct'] } },
                     default: '[\n  {\n    "products_id": 0,\n    "category_id": 46,\n    "multiple_category": "29,46",\n    "products_draw_area_margins": ".125,.125,.125,.125",\n    "visible": 1,\n    "sort_order": 99999,\n    "products_draw_cutting_margins": ".0625,.0625,.0625,.0625",\n    "product_type": "15,8",\n    "corporate_id": "0",\n    "department_id": "0",\n    "user_type_id": "0",\n    "predefined_product_type": "0",\n    "price_defining_method": "0",\n    "size_visible": "Yes",\n    "enable_stock_management": "0",\n    "measurement_unit_id": 1,\n    "enable_sheet_calculation": "0",\n    "product_service_type": "1",\n    "linear_multiplication": "0",\n    "custom_panel": "N",\n    "predefined_panel": "N",\n    "order_product_status_template": 0,\n    "imagename": "image.jpeg",\n    "product_desc_image": "imageasd.jpeg",\n    "products_title": "my product",\n    "products_internal_title": "internal prd title",\n    "product_description": "product desc",\n    "long_description": "long desc",\n    "long_description_two": "long two",\n    "seo_page_title": "seo title",\n    "seo_page_description": "seo desc",\n    "seo_page_metatags": "seo metatags",\n    "schema_markup": "schema markup",\n    "production_description": "product desc",\n    "external_ref": "",\n    "main_sku": "SKU-001",\n    "sizes": [\n      {\n        "size_title": "3x3",\n        "size_image": "image.jpg",\n        "size_width": 3,\n        "size_height": 3,\n        "size_hex_color": "#ff0000",\n        "default_size": 1,\n        "sort_order": 1,\n        "visible": "1",\n        "setup_cost": 0\n      }\n    ],\n    "pages": [\n      {\n        "page_title": "Front",\n        "sort_order": 1,\n        "visible": "1"\n      }\n    ]\n  }\n]',
-                    description: 'ProductInput JSON array; use [{...}] for one product or [{...},{...}] for a batch',
+                    description: 'ProductInput JSON array; use [{...}] for one product or [{...},{...}] for a batch. OPS Nov 2026+ also supports external_lock (1=lock, 0=unlock; send only products_id + external_lock when toggling).',
                 },
                 // Mutation: Set Product Price
                 {
@@ -1935,7 +1939,7 @@ class OnPrintShop {
                     required: true,
                     displayOptions: { show: { resource: ['mutation'], operation: ['setMasterOption'] } },
                     default: '[\n  {\n    "master_option_id": 0,\n    "title": "VGX_AUTOTEST Master Option",\n    "description": "VGX_AUTOTEST master option",\n    "options_type": "combo",\n    "status": "1",\n    "option_key": "",\n    "sort_order": 9999999,\n    "prod_add_opt_export_group_id": 14,\n    "pricing_method": "0",\n    "linear_formula": "0",\n    "weight_setting": "0",\n    "price_range_lookup": "1",\n    "custom_lookup": "",\n    "predefined_formula": 28,\n    "formula": "",\n    "required": 0,\n    "display_in_calculator": 0,\n    "option_position": "I",\n    "desc_position": 1,\n    "display_above_size": 0,\n    "presentation_group": 2,\n    "exclude_setup_cost_reorder": 0,\n    "master_option_tag": "1",\n    "hire_designer_option": "0",\n    "hide_from_calc": "0",\n    "enable_assoc_qty": "0",\n    "allow_price_cal": "0",\n    "production_description": "option desc",\n    "delete": 0,\n    "external_ref": "OPT-0001"\n  }\n]',
-                    description: 'MasterOptionInput JSON array; use [{...}] for one option or [{...},{...}] for a batch',
+                    description: 'MasterOptionInput JSON array; use [{...}] for one option or [{...},{...}] for a batch. OPS Nov 2026+ also supports external_lock (1=lock, 0=unlock; send only master_option_id + external_lock when toggling).',
                 },
                 // Mutation: Assign Options
                 {
@@ -2071,6 +2075,14 @@ class OnPrintShop {
                     description: 'Selected shipping type ID',
                 },
                 {
+                    displayName: 'Coupon Codes (Nov 2026+)',
+                    name: 'setOrder_couponCodes',
+                    type: 'string',
+                    displayOptions: { show: { resource: ['mutation'], operation: ['setOrder'] } },
+                    default: '',
+                    description: 'Optional comma-separated coupon codes (requires OPS Nov 2026+ GraphQL API; leave empty on older OPS versions)',
+                },
+                {
                     displayName: 'Input (JSON)',
                     name: 'setOrder_input',
                     type: 'json',
@@ -2079,7 +2091,7 @@ class OnPrintShop {
                     default: '{\n  "productsArr": []\n}',
                     description: 'SetOrderInput JSON object with productsArr',
                 },
-                // Mutation: Modify Order Product (Beta)
+                // Mutation: Modify Order Product
                 {
                     displayName: 'Order ID',
                     name: 'modifyOrderProduct_orderid',
@@ -2095,7 +2107,7 @@ class OnPrintShop {
                     required: true,
                     displayOptions: { show: { resource: ['mutation'], operation: ['modifyOrderProduct'] } },
                     default: '{}',
-                    description: 'ModifyOrderProductInput JSON object',
+                    description: 'ModifyOrderProductInput JSON object (OPS Nov 2026+ product_arr items also accept is_extra_info boolean and extra_json_info JSON string)',
                 },
                 // Mutation: Set Additional Option (Beta)
                 {
@@ -2105,7 +2117,7 @@ class OnPrintShop {
                     required: true,
                     displayOptions: { show: { resource: ['mutation'], operation: ['setAdditionalOption'] } },
                     default: '[{}]',
-                    description: 'AdditionalOptionInput JSON array; use [{...}] for one option or [{...},{...}] for a batch',
+                    description: 'AdditionalOptionInput JSON array; use [{...}] for one option or [{...},{...}] for a batch. OPS Nov 2026+ also supports external_lock (1=lock, 0=unlock; send only prod_add_opt_id + external_lock when toggling).',
                 },
                 // Mutation: Set Additional Option Attributes (Beta)
                 {
@@ -2990,9 +3002,11 @@ class OnPrintShop {
                         { name: 'Coupon Type', value: 'coupon_type' },
                         { name: 'Courier Company Name', value: 'courier_company_name' },
                         { name: 'Department ID', value: 'department_id' },
+                        { name: 'Discount Values (Nov 2026+)', value: 'discount_values' },
                         { name: 'Extrafield', value: 'extrafield' },
                         { name: 'Invoice Date', value: 'invoice_date' },
                         { name: 'Invoice Number', value: 'invoice_number' },
+                        { name: 'Item Discount Amount (Nov 2026+)', value: 'item_discount_amount' },
                         { name: 'Local Orders Date Finished', value: 'local_orders_date_finished' },
                         { name: 'Order Amount', value: 'order_amount' },
                         { name: 'Order Last Modified Date', value: 'order_last_modified_date' },
@@ -3017,6 +3031,8 @@ class OnPrintShop {
                         { name: 'Reviewers', value: 'reviewers' },
                         { name: 'Sales Agent Name', value: 'sales_agent_name' },
                         { name: 'Shipping Amount', value: 'shipping_amount' },
+                        { name: 'Shipping Discount Amount (Nov 2026+)', value: 'shipping_discount_amount' },
+                        { name: 'Shipping Gross Amount (Nov 2026+)', value: 'shipping_gross_amount' },
                         { name: 'Shipping Mode', value: 'shipping_mode' },
                         { name: 'Shipping Type ID', value: 'shipping_type_id' },
                         { name: 'Tax Amount', value: 'tax_amount' },
@@ -3140,6 +3156,9 @@ class OnPrintShop {
                         { name: 'Product Status', value: 'product_status' },
                         { name: 'Product Status ID', value: 'product_status_id' },
                         { name: 'Product Tax', value: 'product_tax' },
+                        { name: 'Products Item Discount (Nov 2026+)', value: 'products_item_discount' },
+                        { name: 'Products Item Discount Override (Nov 2026+)', value: 'products_item_discount_override' },
+                        { name: 'Products Item Discount Text (Nov 2026+)', value: 'products_item_discount_text' },
                         { name: 'Products Name', value: 'products_name' },
                         { name: 'Products Price', value: 'products_price' },
                         { name: 'Products Quantity', value: 'products_quantity' },
@@ -3291,6 +3310,30 @@ class OnPrintShop {
                         'shipment_total_weight',
                     ],
                     description: 'Select shipment detail fields to return',
+                },
+                // Order: Get - Order Coupons Fields (Nov 2026+)
+                {
+                    displayName: 'Order Coupons Fields (Nov 2026+)',
+                    name: 'orderCouponsFieldsGet',
+                    type: 'multiOptions',
+                    displayOptions: {
+                        show: {
+                            resource: ['order'],
+                            operation: ['get'],
+                        },
+                    },
+                    options: [
+                        { name: 'Auto Applied', value: 'auto_applied' },
+                        { name: 'Coupon Amount (Total Discount)', value: 'coupon_amount' },
+                        { name: 'Coupon Code', value: 'coupon_code' },
+                        { name: 'Coupon ID', value: 'coupon_id' },
+                        { name: 'Coupon Type', value: 'coupon_type' },
+                        { name: 'Product Discount', value: 'product_discount' },
+                        { name: 'Sequence', value: 'sequence' },
+                        { name: 'Shipping Discount', value: 'shipping_discount' },
+                    ],
+                    default: [],
+                    description: 'Optional applied coupon breakdown fields (requires OPS Nov 2026+ GraphQL API)',
                 },
                 // Order: Get Many - Fetch All Pages
                 {
@@ -3450,9 +3493,11 @@ class OnPrintShop {
                         { name: 'Coupon Type', value: 'coupon_type' },
                         { name: 'Courier Company Name', value: 'courier_company_name' },
                         { name: 'Department ID', value: 'department_id' },
+                        { name: 'Discount Values (Nov 2026+)', value: 'discount_values' },
                         { name: 'Extrafield', value: 'extrafield' },
                         { name: 'Invoice Date', value: 'invoice_date' },
                         { name: 'Invoice Number', value: 'invoice_number' },
+                        { name: 'Item Discount Amount (Nov 2026+)', value: 'item_discount_amount' },
                         { name: 'Local Orders Date Finished', value: 'local_orders_date_finished' },
                         { name: 'Order Amount', value: 'order_amount' },
                         { name: 'Order Last Modified Date', value: 'order_last_modified_date' },
@@ -3477,6 +3522,8 @@ class OnPrintShop {
                         { name: 'Reviewers', value: 'reviewers' },
                         { name: 'Sales Agent Name', value: 'sales_agent_name' },
                         { name: 'Shipping Amount', value: 'shipping_amount' },
+                        { name: 'Shipping Discount Amount (Nov 2026+)', value: 'shipping_discount_amount' },
+                        { name: 'Shipping Gross Amount (Nov 2026+)', value: 'shipping_gross_amount' },
                         { name: 'Shipping Mode', value: 'shipping_mode' },
                         { name: 'Shipping Type ID', value: 'shipping_type_id' },
                         { name: 'Tax Amount', value: 'tax_amount' },
@@ -3610,6 +3657,9 @@ class OnPrintShop {
                         { name: 'Product Status', value: 'product_status' },
                         { name: 'Product Status ID', value: 'product_status_id' },
                         { name: 'Product Tax', value: 'product_tax' },
+                        { name: 'Products Item Discount (Nov 2026+)', value: 'products_item_discount' },
+                        { name: 'Products Item Discount Override (Nov 2026+)', value: 'products_item_discount_override' },
+                        { name: 'Products Item Discount Text (Nov 2026+)', value: 'products_item_discount_text' },
                         { name: 'Products Name', value: 'products_name' },
                         { name: 'Products Price', value: 'products_price' },
                         { name: 'Products Quantity', value: 'products_quantity' },
@@ -3802,6 +3852,30 @@ class OnPrintShop {
                         'shipment_package',
                     ],
                     description: 'Select shipment detail fields to return',
+                },
+                // Order: Get Many - Order Coupons Fields (Nov 2026+)
+                {
+                    displayName: 'Order Coupons Fields (Nov 2026+)',
+                    name: 'orderCouponsFieldsGetAll',
+                    type: 'multiOptions',
+                    displayOptions: {
+                        show: {
+                            resource: ['order'],
+                            operation: ['getAll'],
+                        },
+                    },
+                    options: [
+                        { name: 'Auto Applied', value: 'auto_applied' },
+                        { name: 'Coupon Amount (Total Discount)', value: 'coupon_amount' },
+                        { name: 'Coupon Code', value: 'coupon_code' },
+                        { name: 'Coupon ID', value: 'coupon_id' },
+                        { name: 'Coupon Type', value: 'coupon_type' },
+                        { name: 'Product Discount', value: 'product_discount' },
+                        { name: 'Sequence', value: 'sequence' },
+                        { name: 'Shipping Discount', value: 'shipping_discount' },
+                    ],
+                    default: [],
+                    description: 'Optional applied coupon breakdown fields (requires OPS Nov 2026+ GraphQL API)',
                 },
                 // Order: Get Shipments - Order ID Field
                 {
@@ -4378,6 +4452,7 @@ class OnPrintShop {
                         { name: 'Default Category ID', value: 'default_category_id' },
                         { name: 'Default Category Name', value: 'default_category_name' },
                         { name: 'Default Production Days', value: 'default_production_days' },
+                        { name: 'External Lock (Nov 2026+)', value: 'external_lock' },
                         { name: 'External Ref', value: 'external_ref' },
                         { name: 'Kit Products', value: 'kit_products' },
                         { name: 'Kit Type ID', value: 'kit_type_id' },
@@ -4568,6 +4643,7 @@ class OnPrintShop {
                         { name: 'Default Category ID', value: 'default_category_id' },
                         { name: 'Default Category Name', value: 'default_category_name' },
                         { name: 'Default Production Days', value: 'default_production_days' },
+                        { name: 'External Lock (Nov 2026+)', value: 'external_lock' },
                         { name: 'External Ref', value: 'external_ref' },
                         { name: 'Kit Products', value: 'kit_products' },
                         { name: 'Kit Type ID', value: 'kit_type_id' },
@@ -4687,6 +4763,7 @@ class OnPrintShop {
                         { name: 'Apply Multiplication', value: 'apply_multiplication' },
                         { name: 'Attributes', value: 'attributes' },
                         { name: 'Description', value: 'description' },
+                        { name: 'External Lock (Nov 2026+)', value: 'external_lock' },
                         { name: 'Hire Designer Option', value: 'hire_designer_option' },
                         { name: 'Master Option ID', value: 'master_option_id' },
                         { name: 'Option Key', value: 'option_key' },
@@ -5187,6 +5264,7 @@ class OnPrintShop {
                         { name: 'Custom Lookup', value: 'custom_lookup' },
                         { name: 'Description', value: 'description' },
                         { name: 'Enable Assoc Qty', value: 'enable_assoc_qty' },
+                        { name: 'External Lock (Nov 2026+)', value: 'external_lock' },
                         { name: 'External Ref', value: 'external_ref' },
                         { name: 'Formula', value: 'formula' },
                         { name: 'Hide From Calc', value: 'hide_from_calc' },
@@ -5273,6 +5351,7 @@ class OnPrintShop {
                         { name: 'Custom Lookup', value: 'custom_lookup' },
                         { name: 'Description', value: 'description' },
                         { name: 'Enable Assoc Qty', value: 'enable_assoc_qty' },
+                        { name: 'External Lock (Nov 2026+)', value: 'external_lock' },
                         { name: 'External Ref', value: 'external_ref' },
                         { name: 'Formula', value: 'formula' },
                         { name: 'Hide From Calc', value: 'hide_from_calc' },
@@ -7705,13 +7784,18 @@ class OnPrintShop {
                         const order_id = this.getNodeParameter('setOrder_order_id', i);
                         const order_title = this.getNodeParameter('setOrder_order_title', i);
                         const selectedShippingType = this.getNodeParameter('setOrder_selectedShippingType', i);
+                        const couponCodes = (this.getNodeParameter('setOrder_couponCodes', i, '') || '').trim();
                         const input = JSON.parse(this.getNodeParameter('setOrder_input', i));
                         const variables = { userid, order_title, input };
                         if (order_id)
                             variables.order_id = order_id;
                         if (selectedShippingType)
-                            variables.selectedShippingType = selectedShippingType;
-                        const mutation = `mutation setOrder ($userid: Int!, $order_id: Int, $selectedShippingType: Int, $order_title: String!, $input: SetOrderInput!) { setOrder (userid: $userid, order_title: $order_title, selectedShippingType: $selectedShippingType, order_id: $order_id, input: $input) { result message id } }`;
+                            variables.selected_shipping_type = selectedShippingType;
+                        if (couponCodes)
+                            variables.coupon_codes = couponCodes;
+                        const couponVarDecl = couponCodes ? ', $coupon_codes: String' : '';
+                        const couponArg = couponCodes ? ', coupon_codes: $coupon_codes' : '';
+                        const mutation = `mutation setOrder ($userid: Int!, $order_id: Int, $selected_shipping_type: Int${couponVarDecl}, $order_title: String!, $input: SetOrderInput!) { setOrder (userid: $userid, order_title: $order_title, selected_shipping_type: $selected_shipping_type${couponArg}, order_id: $order_id, input: $input) { result message id } }`;
                         const responseData = await requestGraphql({ query: mutation, variables });
                         if (responseData && responseData.data && responseData.data.setOrder)
                             returnData.push(responseData.data.setOrder);
@@ -8297,15 +8381,22 @@ class OnPrintShop {
                     const userid = this.getNodeParameter("setOrder_userid", i);
                     variables.userid = userid;
                     const order_id = this.getNodeParameter("setOrder_order_id", i);
-                    variables.order_id = order_id;
+                    if (order_id)
+                        variables.order_id = order_id;
                     const selectedShippingType = this.getNodeParameter("setOrder_selectedShippingType", i);
-                    variables.selectedShippingType = selectedShippingType;
+                    if (selectedShippingType)
+                        variables.selected_shipping_type = selectedShippingType;
+                    const couponCodes = (this.getNodeParameter("setOrder_couponCodes", i, "") || "").trim();
+                    if (couponCodes)
+                        variables.coupon_codes = couponCodes;
                     const order_title = this.getNodeParameter("setOrder_order_title", i);
                     variables.order_title = order_title;
                     const input = JSON.parse(this.getNodeParameter("setOrder_input", i));
                     variables.input = input;
-                    const mutation = `mutation setOrder ($userid: Int!, $order_id: Int, $selectedShippingType: Int, $order_title: String!, $input: SetOrderInput!) {
-    setOrder (userid: $userid, order_title: $order_title, selectedShippingType: $selectedShippingType, order_id: $order_id, input: $input) {
+                    const couponVarDecl = couponCodes ? ", $coupon_codes: String" : "";
+                    const couponArg = couponCodes ? ", coupon_codes: $coupon_codes" : "";
+                    const mutation = `mutation setOrder ($userid: Int!, $order_id: Int, $selected_shipping_type: Int${couponVarDecl}, $order_title: String!, $input: SetOrderInput!) {
+    setOrder (userid: $userid, order_title: $order_title, selected_shipping_type: $selected_shipping_type${couponArg}, order_id: $order_id, input: $input) {
         result
         message
         id
@@ -9121,6 +9212,7 @@ class OnPrintShop {
                     const deliveryDetailFieldsSelected = getFieldSelection('deliveryDetailFieldsGet');
                     const billingDetailFieldsSelected = getFieldSelection('billingDetailFieldsGet');
                     const shipmentDetailFieldsSelected = getFieldSelection('shipmentDetailFieldsGet');
+                    const orderCouponsFieldsSelected = getFieldSelection('orderCouponsFieldsGet', []);
                     // Filter out special options and separators
                     const orderFields = orderFieldsSelected
                         .filter(field => !field.startsWith('SELECT_ALL') && !field.startsWith('DESELECT_ALL') && field !== 'SEPARATOR')
@@ -9143,6 +9235,9 @@ class OnPrintShop {
                     const shipmentDetailFields = shipmentDetailFieldsSelected
                         .filter(field => !field.startsWith('SELECT_ALL') && !field.startsWith('DESELECT_ALL') && field !== 'SEPARATOR')
                         .join('\n\t\t\t\t\t\t\t\t');
+                    const orderCouponsFields = orderCouponsFieldsSelected
+                        .filter(field => !field.startsWith('SELECT_ALL') && !field.startsWith('DESELECT_ALL') && field !== 'SEPARATOR')
+                        .join('\n\t\t\t\t\t\t\t\t');
                     // Build the GraphQL query with nested response structure
                     const query = `
 					query orders ($orders_id: Int) {
@@ -9155,6 +9250,7 @@ class OnPrintShop {
 								${deliveryDetailFields ? `delivery_detail { ${deliveryDetailFields} }` : ''}
 								${billingDetailFields ? `billing_detail { ${billingDetailFields} }` : ''}
 								${shipmentDetailFields ? `shipment_detail { ${shipmentDetailFields} }` : ''}
+								${orderCouponsFields ? `order_coupons { ${orderCouponsFields} }` : ''}
 							}
 							totalOrders
 						}
@@ -9194,6 +9290,7 @@ class OnPrintShop {
                     const deliveryDetailFieldsSelected = getFieldSelection('deliveryDetailFieldsGetAll');
                     const billingDetailFieldsSelected = getFieldSelection('billingDetailFieldsGetAll');
                     const shipmentDetailFieldsSelected = getFieldSelection('shipmentDetailFieldsGetAll');
+                    const orderCouponsFieldsSelected = getFieldSelection('orderCouponsFieldsGetAll', []);
                     const fetchAllPages = this.getNodeParameter('fetchAllPages', i) || false;
                     const pageSize = Math.min(queryParameters.pageSize || 250, 250); // Max 250 (API hard limit)
                     const pageDelay = Math.max(queryParameters.pageDelay || 50, 25); // Min 25ms, default 50ms
@@ -9219,6 +9316,9 @@ class OnPrintShop {
                     const shipmentDetailFields = shipmentDetailFieldsSelected
                         .filter(field => !field.startsWith('SELECT_ALL') && !field.startsWith('DESELECT_ALL') && field !== 'SEPARATOR')
                         .join('\n\t\t\t\t\t\t\t');
+                    const orderCouponsFields = orderCouponsFieldsSelected
+                        .filter(field => !field.startsWith('SELECT_ALL') && !field.startsWith('DESELECT_ALL') && field !== 'SEPARATOR')
+                        .join('\n\t\t\t\t\t\t\t');
                     // Build the GraphQL query with nested response structure
                     const query = `
 					query orders ($orders_id: Int, $orders_products_id: Int, $order_product_status: Int, $store_id: String, $from_date: String, $to_date: String, $order_status: String, $customer_id: Int, $order_type: OrdersOrderTypeEnum, $limit: Int, $offset: Int) {
@@ -9231,6 +9331,7 @@ class OnPrintShop {
 								${deliveryDetailFields ? `delivery_detail { ${deliveryDetailFields} }` : ''}
 								${billingDetailFields ? `billing_detail { ${billingDetailFields} }` : ''}
 								${shipmentDetailFields ? `shipment_detail { ${shipmentDetailFields} }` : ''}
+								${orderCouponsFields ? `order_coupons { ${orderCouponsFields} }` : ''}
 							}
 							totalOrders
 						}

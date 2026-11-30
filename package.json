@@ -32,7 +32,8 @@
     "verify:store-get-many": "npm run build && node scripts/verify-store-get-many.js",
     "verify:customer-contract": "npm run build && node scripts/verify-customer-contract.js",
     "verify:stock-order-contract": "npm run build && node scripts/verify-stock-order-contract.js",
-    "verify:release": "npm run clean && npm run build && node scripts/verify-store-get-many.js && node scripts/verify-customer-contract.js && node scripts/verify-stock-order-contract.js && npm run n8n-node:build && npm pack --dry-run",
+    "verify:nov-2026-contract": "npm run build && node scripts/verify-nov-2026-contract.js",
+    "verify:release": "npm run clean && npm run build && node scripts/verify-store-get-many.js && node scripts/verify-customer-contract.js && node scripts/verify-stock-order-contract.js && node scripts/verify-nov-2026-contract.js && npm run n8n-node:build && npm pack --dry-run",
     "n8n-node:build": "pnpm dlx @n8n/node-cli build",
     "n8n-node:lint": "pnpm --package=@n8n/node-cli dlx node scripts/run-n8n-node-lint.js",
     "prepublishOnly": "npm run build"

@@ -63,6 +63,7 @@ const NEW_RESOURCES: Partial<Record<DomainName, Array<{ name: string; value: str
 	onPrintShopStoreAdmin: [
 		{ name: 'Account Summary', value: 'accountSummary' },
 		{ name: 'Store Credit', value: 'storeCredit' },
+		{ name: 'Store Location', value: 'storeLocation' },
 	],
 };
 
@@ -78,10 +79,22 @@ const NEW_OPERATIONS: Record<string, Array<{ name: string; value: string; action
 	notification: [{ name: 'Send', value: 'send', action: 'Send an email or sms notification' }],
 	accountSummary: [{ name: 'Get Many', value: 'getMany', action: 'Get account summary entries' }],
 	storeCredit: [{ name: 'Get Many', value: 'getMany', action: 'Get store credit entries' }],
+	storeLocation: [
+		{ name: 'Get Many', value: 'getMany', action: 'Get many store locations' },
+		{ name: 'Create, Update, or Delete', value: 'set', action: 'Create update or delete store locations' },
+	],
 };
 
 const queryProperties: INodeProperties[] = [
 	intField('Product ID', 'productAdditionalOption_productsId', ['productAdditionalOption'], ['getMany']),
+	{
+		displayName: 'Include External Lock (Nov 2026+)',
+		name: 'productAdditionalOption_includeExternalLock',
+		type: 'boolean',
+		default: false,
+		displayOptions: { show: { resource: ['productAdditionalOption'], operation: ['getMany'] } },
+		description: 'Whether to request external_lock (requires OPS Nov 2026+ GraphQL API)',
+	},
 	...paginationFields('productAdditionalOption'),
 	intField('Attribute ID', 'productAttributePrice_attributeId', ['productAttributePrice'], ['getMany']),
 	intField('Size ID', 'productAttributePrice_sizeId', ['productAttributePrice'], ['getMany']),
@@ -99,6 +112,18 @@ const queryProperties: INodeProperties[] = [
 	intField('Store ID', 'storeCredit_storeId', ['storeCredit'], ['getMany']),
 	intField('User ID', 'storeCredit_userId', ['storeCredit'], ['getMany']),
 	...paginationFields('storeCredit'),
+	intField('Store Location ID', 'storeLocation_storeLocationId', ['storeLocation'], ['getMany']),
+	stringField('Location ID Code', 'storeLocation_locationIdCode', ['storeLocation'], ['getMany']),
+	stringField('Status', 'storeLocation_status', ['storeLocation'], ['getMany']),
+	{
+		displayName: 'Include Structured Address Fields (Nov 2026+)',
+		name: 'storeLocation_includeStructuredAddress',
+		type: 'boolean',
+		default: false,
+		displayOptions: { show: { resource: ['storeLocation'], operation: ['getMany'] } },
+		description: 'Whether to include address_1, address_2, city, state, country, zip_code, and notification_recipients (requires OPS Nov 2026+ GraphQL API; store_address is always included)',
+	},
+	...paginationFields('storeLocation'),
 ];
 
 const mutationProperties: INodeProperties[] = [
@@ -177,6 +202,15 @@ const mutationProperties: INodeProperties[] = [
 	stringField('Product Category IDs', 'faq_productCategoryIds', ['faq'], ['set']),
 	stringField('Question', 'faq_question', ['faq'], ['set'], true),
 	stringField('Answer', 'faq_answer', ['faq'], ['set'], true, 6),
+	{
+		displayName: 'Inputs (JSON Object Array)',
+		name: 'storeLocation_inputs',
+		type: 'json',
+		required: true,
+		default: '[\n  {\n    "store_location_id": 0,\n    "location_name": "",\n    "store_address": "",\n    "status": "1"\n  }\n]',
+		displayOptions: { show: { resource: ['storeLocation'], operation: ['set'] } },
+		description: 'StoreLocationInput JSON array (supports store_address plus OPS Nov 2026+ address_1, address_2, city, state, country, zip_code)',
+	},
 ];
 
 function operationProperty(resource: string, options: Array<{ name: string; value: string; action: string }>): INodeProperties {
@@ -238,6 +272,7 @@ export async function executeOnPrintShopContractAction(context: IExecuteFunction
 	const supported = new Set([
 		'productImage.getMany', 'productAdditionalOption.getMany', 'productAttributePrice.getMany', 'quantityAttributePrice.getMany',
 		'basket.get', 'basket.set', 'notification.send', 'customerAddress.set', 'accountSummary.getMany', 'storeCredit.getMany', 'faq.set',
+		'storeLocation.getMany', 'storeLocation.set',
 	]);
 	if (!supported.has(`${resource}.${operation}`)) return null;
 
@@ -249,7 +284,9 @@ export async function executeOnPrintShopContractAction(context: IExecuteFunction
 			let result: unknown;
 			if (resource === 'productAdditionalOption') {
 				const variables = compactObject({ products_id: optionalInt(context, 'productAdditionalOption_productsId', itemIndex), ...pageVariables(context, resource, itemIndex) });
-				data = await request('query productAdditionalOptions($products_id: Int, $limit: Int, $offset: Int) { productAdditionalOptions(products_id: $products_id, limit: $limit, offset: $offset) { productAdditionalOptions { prod_add_opt_id title description options_type sort_order status apply_multiplication applicable_for required price_calculate_type hire_designer_option option_key master_option_id attributes } totalProductAdditionalOptions currentCount } }', variables, itemIndex);
+				const includeExternalLock = context.getNodeParameter('productAdditionalOption_includeExternalLock', itemIndex, false) as boolean;
+				const optFields = `prod_add_opt_id title description options_type sort_order status apply_multiplication applicable_for required price_calculate_type hire_designer_option option_key master_option_id attributes${includeExternalLock ? ' external_lock' : ''}`;
+				data = await request(`query productAdditionalOptions($products_id: Int, $limit: Int, $offset: Int) { productAdditionalOptions(products_id: $products_id, limit: $limit, offset: $offset) { productAdditionalOptions { ${optFields} } totalProductAdditionalOptions currentCount } }`, variables, itemIndex);
 				result = data.productAdditionalOptions;
 			} else if (resource === 'productAttributePrice' || resource === 'quantityAttributePrice') {
 				const prefix = resource;
@@ -292,6 +329,23 @@ export async function executeOnPrintShopContractAction(context: IExecuteFunction
 				const variables = compactObject({ storeid: optionalInt(context, 'storeCredit_storeId', itemIndex), user_id: optionalInt(context, 'storeCredit_userId', itemIndex), ...pageVariables(context, resource, itemIndex) });
 				data = await request('query storeCreditSummary($storeid: Int, $user_id: Int, $limit: Int, $offset: Int) { storeCreditSummary(storeid: $storeid, user_id: $user_id, limit: $limit, offset: $offset) { storeCreditSummary { user_id storeid customer_name store_name tran_type transaction_msg order_id transaction_date_time maintain_by comments } totalStoreCreditSummary remainingCredit currentCount } }', variables, itemIndex);
 				result = data.storeCreditSummary;
+			} else if (resource === 'storeLocation' && operation === 'getMany') {
+				const variables = compactObject({
+					store_location_id: optionalInt(context, 'storeLocation_storeLocationId', itemIndex),
+					location_id_code: (context.getNodeParameter('storeLocation_locationIdCode', itemIndex, '') as string).trim() || undefined,
+					status: (context.getNodeParameter('storeLocation_status', itemIndex, '') as string).trim() || undefined,
+					...pageVariables(context, resource, itemIndex),
+				});
+				const includeStructuredAddress = context.getNodeParameter('storeLocation_includeStructuredAddress', itemIndex, false) as boolean;
+				const locationFields = `store_location_id location_name location_id_code store_address${includeStructuredAddress ? ' address_1 address_2 city state country zip_code' : ''} store_email store_phone site_logo main_payment_ids location_payment_ids main_shipping_ids location_shipping_ids sort_order status${includeStructuredAddress ? ' notification_recipients' : ''} admin_extra_fields`;
+				data = await request(`query getStoreLocations($store_location_id: Int, $location_id_code: String, $status: String, $limit: Int, $offset: Int) { getStoreLocations(store_location_id: $store_location_id, location_id_code: $location_id_code, status: $status, limit: $limit, offset: $offset) { storeLocations { ${locationFields} } totalStoreLocations currentCount } }`, variables, itemIndex);
+				result = data.getStoreLocations;
+			} else if (resource === 'storeLocation') {
+				const rawInputs = context.getNodeParameter('storeLocation_inputs', itemIndex);
+				const parsed = typeof rawInputs === 'string' ? JSON.parse(rawInputs) : rawInputs;
+				const inputs = Array.isArray(parsed) ? parsed : [parsed];
+				data = await request('mutation setStoreLocation($inputs: [StoreLocationInput!]!) { setStoreLocation(inputs: $inputs) { index result message id } }', { inputs }, itemIndex);
+				result = data.setStoreLocation;
 			} else {
 				const input = compactObject({ faq_id: optionalInt(context, 'faq_faqId', itemIndex), faqcat_id: context.getNodeParameter('faq_categoryId', itemIndex) as number, corporate_id: optionalInt(context, 'faq_corporateId', itemIndex), status: context.getNodeParameter('faq_status', itemIndex) as string, sort_order: context.getNodeParameter('faq_sortOrder', itemIndex) as number, faq_type: context.getNodeParameter('faq_type', itemIndex) as string, product_category_ids: context.getNodeParameter('faq_productCategoryIds', itemIndex) as string, faq_question: context.getNodeParameter('faq_question', itemIndex) as string, faq_answer: context.getNodeParameter('faq_answer', itemIndex) as string });
 				data = await request('mutation setFaq($input: FaqInput!) { setFaq(input: $input) { result message id } }', { input }, itemIndex);
